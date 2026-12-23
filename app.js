@@ -12,26 +12,41 @@ function escapeHTML(value) {
 }
 
 function imageURL(item) {
-  return item.image || item.source_url ||
-    item.media_details?.sizes?.medium_large?.source_url ||
-    item.media_details?.sizes?.large?.source_url ||
-    item.media_details?.sizes?.medium?.source_url || "";
+  const sizes = item?.media_details?.sizes || {};
+  const embedded = item?._embedded?.["wp:featuredmedia"]?.[0] || {};
+  const candidates = [
+    item?.image,
+    item?.source_url,
+    ...Object.values(sizes).map((size) => size?.source_url),
+    embedded?.source_url,
+    embedded?.media_details?.sizes?.large?.source_url,
+    item?.jetpack_featured_media_url,
+    item?.guid?.rendered
+  ];
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || !candidate.trim()) continue;
+    try {
+      const url = new URL(candidate.trim());
+      if (url.protocol === "http:") url.protocol = "https:";
+      if (url.protocol === "https:") return url.toString();
+    } catch { /* Try the next WordPress image field. */ }
+  }
+  return "";
 }
 
 function normalize(item) {
   const image = imageURL(item);
-  if (!image || !/^https:\/\//i.test(image)) return null;
-  const title = item.title?.rendered
-    ? item.title.rendered.replace(/<[^>]*>/g, "").trim()
-    : "";
+  if (!image) return null;
+  const titleValue = typeof item.title === "string" ? item.title : item.title?.rendered;
+  const title = titleValue ? titleValue.replace(/<[^>]*>/g, "").trim() : "";
   const alt = item.alt_text || item.alt || title || "Foto K-pop";
   return {
     id: String(item.id ?? image),
     image,
     title: title || alt,
     alt,
-    source: typeof item.link === "string" && /^https:\/\//i.test(item.link)
-      ? item.link : "https://dbkpop.com/",
+    source: typeof item.link === "string" && /^https?:\/\//i.test(item.link)
+      ? item.link.replace(/^http:/i, "https:") : "https://dbkpop.com/",
     date: item.date || ""
   };
 }
@@ -80,13 +95,14 @@ async function loadCatalogue() {
     const response = await fetch("/api/media?per_page=50&page=1", { cache: "no-store" });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(payload.error || payload.detail || `API memulangkan HTTP ${response.status}`);
+      const detail = payload.detail ? ` — ${payload.detail}` : "";
+      throw new Error(`${payload.error || payload.detail || `API memulangkan HTTP ${response.status}`}${detail}`);
     }
     if (!Array.isArray(payload.items)) throw new Error("Format respons API tidak sah.");
     items = payload.items.map(normalize).filter(Boolean);
     $("#status").textContent = items.length
       ? `${items.length} foto dimuatkan · Sumber: DBKPOP melalui Kpoprs`
-      : "API berjaya dihubungi tetapi belum memulangkan foto.";
+      : "API berjaya dihubungi tetapi rekodnya tiada URL gambar yang boleh digunakan.";
   } catch (error) {
     console.error("STARPOP catalogue:", error);
     $("#status").textContent = `Gagal memuatkan katalog: ${error.message || "Ralat tidak diketahui"}`;
