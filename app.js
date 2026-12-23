@@ -1,13 +1,133 @@
-const $=s=>document.querySelector(s),KEY="starpop-v1",rarities=["N","R","SR","SSR"],weights=[55,30,12,3];let data=[],state={inventory:{},pulls:0,pity:0},filter="ALL",busy=false,sound=false;
-const fallbackCards=[{id:"sp001",name:"Mina",group:"LUMINA",rarity:"SSR",initial:"M",title:"Starlight Muse"},{id:"sp002",name:"Yuna",group:"LUMINA",rarity:"SR",initial:"Y",title:"Dream Bloom"},{id:"sp003",name:"Sora",group:"LUMINA",rarity:"R",initial:"S",title:"Blue Hour"},{id:"sp004",name:"Hana",group:"LUMINA",rarity:"N",initial:"H",title:"Daily Snap"},{id:"sp005",name:"Rin",group:"NOVA9",rarity:"SSR",initial:"R",title:"Neon Princess"},{id:"sp006",name:"Jae",group:"NOVA9",rarity:"SR",initial:"J",title:"Moonlight"},{id:"sp007",name:"Eun",group:"NOVA9",rarity:"R",initial:"E",title:"Summer Wave"},{id:"sp008",name:"Dami",group:"NOVA9",rarity:"N",initial:"D",title:"Behind Scene"},{id:"sp009",name:"Ara",group:"VELVET8",rarity:"SR",initial:"A",title:"Purple Heart"},{id:"sp010",name:"Nari",group:"VELVET8",rarity:"R",initial:"N",title:"Cherry Pop"},{id:"sp011",name:"Lia",group:"VELVET8",rarity:"N",initial:"L",title:"Hello Friday"},{id:"sp012",name:"Iseul",group:"VELVET8",rarity:"N",initial:"I",title:"Practice Room"}];async function init(){try{const url=new URL("/data/cards.json",window.location.origin);url.searchParams.set("v","20261223-3");const r=await fetch(url,{cache:"reload"});if(!r.ok)throw Error("HTTP "+r.status);const json=await r.json();if(!Array.isArray(json.cards)||!json.cards.length)throw Error("Format data tidak sah");data=json.cards}catch(e){console.error("STARPOP: data/cards.json gagal dimuat; menggunakan data sandaran.",e);data=fallbackCards}try{const mediaResponse=await fetch("/api/media?per_page=50",{cache:"no-store"});if(mediaResponse.ok){const mediaData=await mediaResponse.json();const images=Array.isArray(mediaData.items)?mediaData.items:[];if(images.length){data=data.map((card,index)=>{const photo=images[index%images.length];const image=photo.image||photo.source_url||photo.media_details?.sizes?.medium_large?.source_url||photo.media_details?.sizes?.large?.source_url;return image?{...card,image,alt:photo.alt||photo.alt_text||photo.title?.rendered||card.name,source:photo.source||photo.link}:card})}}}catch(error){console.warn("STARPOP: imej DBKPOP tidak tersedia; kad dipaparkan dengan fallback.",error)}try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.inventory&&Number.isFinite(s.pulls)&&Number.isFinite(s.pity))state=s}catch{}bind();render()}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
-function rarity(pity){if(pity>=49)return"SSR";let n=Math.random()*100;for(let i=0;i<4;i++){n-=weights[i];if(n<0)return rarities[i]}return"N"}
-function pull(n){if(busy)return;busy=true;buttons(true);let got=[];for(let i=0;i<n;i++){let r=rarity(state.pity),pool=data.filter(c=>c.rarity===r),c=pool[Math.floor(Math.random()*pool.length)];if(!c)continue;got.push(c);state.pulls++;state.pity=r==="SSR"?0:state.pity+1;state.inventory[c.id]=(state.inventory[c.id]||0)+1}save();$("#overlay").hidden=false;setTimeout(()=>{$("#overlay").hidden=true;busy=false;buttons(false);$("#results").hidden=false;$("#resultCards").innerHTML=got.map((c,i)=>markup(c,state.inventory[c.id],i)).join("");$("#results").scrollIntoView({behavior:"smooth"});render();if(sound)chime()},n===10?1000:650)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function markup(c,count,i=0){return `<article class="card" style="animation-delay:${Math.min(i,9)*45}ms"><div class="art ${esc(c.rarity)}">${c.image?`<img class="card-photo" src="${esc(c.image)}" alt="${esc(c.alt||c.name)}" loading="eager" decoding="async" onerror="this.hidden=true;const fallback=this.parentElement.querySelector('.card-initial');if(fallback)fallback.hidden=false">`:""}<span class="card-initial" ${c.image?"hidden":""}>${esc(c.initial)}</span><span class="rarity">${esc(c.rarity)}</span>${count>1?`<span class="dupe">×${count}</span>`:""}</div><h3>${esc(c.name)} · ${esc(c.title)}</h3><p>${esc(c.group)}${c.source?` · <a class="image-credit" href="${esc(c.source)}" target="_blank" rel="noopener noreferrer">Sumber foto</a>`:""}</p></article>`}
-function render(){$("#pullCount").textContent=state.pulls.toLocaleString("ms-MY");$("#pityLeft").textContent=Math.max(0,50-state.pity);let owned=data.filter(c=>(state.inventory[c.id]||0)>0);$("#uniqueCount").textContent=owned.length;let list=owned.filter(c=>(filter==="ALL"||c.rarity===filter)&&(!$("#dupes").checked||state.inventory[c.id]>1));$("#collection").innerHTML=list.map(c=>markup(c,state.inventory[c.id])).join("");$("#empty").hidden=list.length>0;$("#empty").textContent=owned.length&&!list.length?"Tiada kad sepadan dengan tapisan ini.":"Album kamu masih kosong. Buat pull pertama untuk mula mengumpul! ✨"}
-function buttons(v){$("#pullOne").disabled=v;$("#pullTen").disabled=v}
-function bind(){$("#pullOne").onclick=()=>pull(1);$("#pullTen").onclick=()=>pull(10);$("#close").onclick=()=>$("#results").hidden=true;$("#reset").onclick=()=>{if(confirm("Padam semua koleksi, kiraan pull dan pity?")){state={inventory:{},pulls:0,pity:0};save();$("#results").hidden=true;render()}};$("#filters").onclick=e=>{let b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("active",x===b));render()};$("#dupes").onchange=render;$("#theme").onclick=()=>{let d=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=d?"dark":"light";localStorage.setItem("starpop-theme",d?"dark":"light");$("#theme").textContent=d?"☀":"☾"};if(localStorage.getItem("starpop-theme")==="dark"){document.documentElement.dataset.theme="dark";$("#theme").textContent="☀"}$("#sound").onclick=()=>{sound=!sound;$("#sound").textContent=sound?"♫":"♩"};$("#test").onclick=simulate}
-function simulate(){let count={N:0,R:0,SR:0,SSR:0},pity=0,longest=0,run=0,positions=[];for(let i=1;i<=1000;i++){let r=rarity(pity);count[r]++;if(r==="SSR"){positions.push(i);longest=Math.max(longest,run);run=0;pity=0}else{run++;pity++}}longest=Math.max(longest,run);$("#summary").innerHTML=`<div><b>1,000</b><small>JUMLAH PULL</small></div><div><b>${count.SSR}</b><small>KAD SSR</small></div><div><b>${longest}</b><small>JARAK TERPANJANG TANPA SSR</small></div><div><b>${positions.length}</b><small>KEMUNCULAN SSR</small></div>`;$("#bars").innerHTML=rarities.map(r=>`<div class="bar"><b>${r}</b><div class="track"><div class="fill" style="width:${count[r]/10}%"></div></div><span>${(count[r]/10).toFixed(1)}% (${count[r]})</span></div>`).join("");let gap=positions.length>1?Math.max(...positions.slice(1).map((x,i)=>x-positions[i]-1)):positions.length?positions[0]-1:1000;$("#extra").innerHTML=`Kadar sasaran: N 55%, R 30%, SR 12%, SSR 3%.<br>Jarak terpanjang tanpa SSR termasuk sebelum SSR pertama dan selepas SSR terakhir: <b>${longest}</b> pull.<br>Jarak maksimum antara dua SSR: <b>${gap}</b> pull. Pity bermula dari 0 dan simulasi tidak mengubah koleksi.`;$("#testResults").hidden=false}
-function chime(){try{let c=new(window.AudioContext||window.webkitAudioContext)();[660,880,1100].forEach((f,i)=>{let o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,c.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.06,c.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+i*.09+.18);o.connect(g);g.connect(c.destination);o.start(c.currentTime+i*.09);o.stop(c.currentTime+i*.09+.2)})}catch{}}
-init();
+const $ = (selector) => document.querySelector(selector);
+const STORAGE_KEY = "starpop-catalogue-v1";
+let items = [];
+let collection = new Set();
+let query = "";
+let busy = false;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function imageURL(item) {
+  return item.image || item.source_url ||
+    item.media_details?.sizes?.medium_large?.source_url ||
+    item.media_details?.sizes?.large?.source_url ||
+    item.media_details?.sizes?.medium?.source_url || "";
+}
+
+function normalize(item) {
+  const image = imageURL(item);
+  if (!image || !/^https:\/\//i.test(image)) return null;
+  const title = item.title?.rendered
+    ? item.title.rendered.replace(/<[^>]*>/g, "").trim()
+    : "";
+  const alt = item.alt_text || item.alt || title || "Foto K-pop";
+  return {
+    id: String(item.id ?? image),
+    image,
+    title: title || alt,
+    alt,
+    source: typeof item.link === "string" && /^https:\/\//i.test(item.link)
+      ? item.link : "https://dbkpop.com/",
+    date: item.date || ""
+  };
+}
+
+function cardMarkup(item, selected = false) {
+  const action = selected
+    ? '<span class="catalogue-added">Dalam koleksi</span>'
+    : `<button class="catalogue-add" data-add="${escapeHTML(item.id)}">＋ Simpan</button>`;
+  return `<article class="card catalogue-card">
+    <div class="art"><img class="card-photo" src="${escapeHTML(item.image)}" alt="${escapeHTML(item.alt)}" loading="lazy" decoding="async">
+      <span class="rarity">PHOTO</span>
+    </div>
+    <h3>${escapeHTML(item.title)}</h3>
+    <p><a class="image-credit" href="${escapeHTML(item.source)}" target="_blank" rel="noopener noreferrer">Lihat sumber</a></p>
+    ${action}
+  </article>`;
+}
+
+function render() {
+  const term = query.toLocaleLowerCase("ms");
+  const visible = items.filter((item) =>
+    `${item.title} ${item.alt}`.toLocaleLowerCase("ms").includes(term)
+  );
+  $("#catalogue").innerHTML = visible.map((item) =>
+    cardMarkup(item, collection.has(item.id))
+  ).join("");
+  $("#empty").hidden = visible.length > 0;
+  $("#empty").textContent = items.length
+    ? "Tiada foto sepadan dengan carian."
+    : "Belum ada foto tersedia daripada sumber API.";
+  const saved = items.filter((item) => collection.has(item.id));
+  $("#savedCount").textContent = collection.size;
+  $("#savedCollection").innerHTML = saved.map((item) => cardMarkup(item, true)).join("");
+  $("#savedEmpty").hidden = saved.length > 0;
+  $("#savedEmpty").textContent = "Koleksi kamu masih kosong. Pilih foto daripada katalog.";
+}
+
+function saveCollection() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...collection]));
+}
+
+async function loadCatalogue() {
+  $("#status").textContent = "Sedang memuatkan foto daripada Kpoprs…";
+  try {
+    const response = await fetch("/api/media?per_page=50&page=1", { cache: "no-store" });
+    if (!response.ok) throw new Error(`API memulangkan HTTP ${response.status}`);
+    const payload = await response.json();
+    if (!Array.isArray(payload.items)) throw new Error("Format respons API tidak sah.");
+    items = payload.items.map(normalize).filter(Boolean);
+    $("#status").textContent = items.length
+      ? `${items.length} foto dimuatkan · Sumber: DBKPOP melalui Kpoprs`
+      : "API berjaya dihubungi tetapi belum memulangkan foto.";
+  } catch (error) {
+    console.error("STARPOP catalogue:", error);
+    $("#status").textContent = "Tidak dapat memuatkan katalog. Sila cuba semula kemudian.";
+  }
+  render();
+}
+
+function bind() {
+  $("#search").addEventListener("input", (event) => {
+    query = event.target.value.trim();
+    render();
+  });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add]");
+    if (!button) return;
+    const id = button.dataset.add;
+    if (collection.has(id)) return;
+    collection.add(id);
+    saveCollection();
+    render();
+  });
+  $("#clearCollection").addEventListener("click", () => {
+    if (!collection.size || !confirm("Kosongkan koleksi yang disimpan?")) return;
+    collection.clear();
+    saveCollection();
+    render();
+  });
+  $("#theme").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("starpop-theme", dark ? "dark" : "light");
+    $("#theme").textContent = dark ? "☀" : "☾";
+  });
+  if (localStorage.getItem("starpop-theme") === "dark") {
+    document.documentElement.dataset.theme = "dark";
+    $("#theme").textContent = "☀";
+  }
+}
+
+try {
+  const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if (Array.isArray(stored)) collection = new Set(stored.map(String));
+} catch {
+  collection = new Set();
+}
+bind();
+loadCatalogue();
