@@ -23,7 +23,7 @@ export async function onRequest({ request }) {
   upstream.searchParams.set("per_page", String(perPage));
   upstream.searchParams.set("page", String(page));
   upstream.searchParams.set("media_type", "image");
-  upstream.searchParams.set("_embed", "1");
+  upstream.searchParams.set("_fields", "id,source_url,alt_text,link,mime_type,media_details");
 
   let response;
   try {
@@ -49,6 +49,7 @@ export async function onRequest({ request }) {
 
   const items = Array.isArray(records) ? records.flatMap((record) => {
     const sizes = record?.media_details?.sizes || {};
+    if (record?.mime_type && !String(record.mime_type).startsWith("image/")) return [];
     const image = secureImageUrl(
       record?.source_url ||
       sizes.medium_large?.source_url ||
