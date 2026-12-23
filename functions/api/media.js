@@ -22,6 +22,7 @@ export async function onRequest({ request }) {
   const upstream = new URL(UPSTREAM);
   upstream.searchParams.set("per_page", String(perPage));
   upstream.searchParams.set("page", String(page));
+  upstream.searchParams.set("media_type", "image");
   upstream.searchParams.set("_embed", "1");
 
   let response;
