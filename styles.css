@@ -5,3 +5,11 @@
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* Photocard images from the Kpoprs read-only DBKPOP media integration */
 .card-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.card-initial{position:relative;z-index:1}.art .rarity,.art .dupe{z-index:2}.image-credit{color:var(--pink);text-decoration:none;font-weight:700}.image-credit:focus,.image-credit:hover{text-decoration:underline}
+
+/* Searchable catalogue layout */
+.catalogue-search{display:flex;align-items:center;gap:10px;margin:14px 0 18px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--pink)}
+.catalogue-search span{font-size:24px}
+.catalogue-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:13px 0;font:500 13px 'DM Sans'}
+.catalogue-card .art{background:linear-gradient(145deg,#f6a7ce,#9d83f5,#7cdbef)}
+.catalogue-card .catalogue-add{width:100%;margin-top:8px;border:0;border-radius:9px;padding:9px 10px;background:linear-gradient(110deg,#ff71b6,#9575f4);color:white;font-weight:700}
+.catalogue-added{display:block;text-align:center;margin-top:8px;padding:9px 6px;border-radius:9px;background:var(--soft);color:var(--pink);font-size:11px;font-weight:800}
