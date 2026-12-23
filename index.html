@@ -1,65 +1,35 @@
 <!doctype html>
 <html lang="ms">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101018">
-  <meta name="description" content="Arkib foto K-pop daripada sumber awam. Cari, lihat dan simpan foto pilihan anda.">
-  <title>STARPOP — K-pop Photo Archive</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=3">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d1c">
+<meta name="description" content="STARPOP — K-pop photocard gacha. Pull, collect and complete your favourite eras.">
+<title>STARPOP — Photocard Gacha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=4">
 </head>
 <body>
-  <div class="site-shell">
-    <header class="topbar">
-      <a class="wordmark" href="/" aria-label="STARPOP halaman utama"><span class="logo-mark">✳</span><span>STARPOP</span></a>
-      <nav class="top-nav"><a href="#catalogue">Katalog</a><a href="#saved">Koleksi saya <b id="savedBadge">0</b></a></nav>
-      <button class="icon-button" id="themeToggle" type="button" aria-label="Tukar tema">☾</button>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="live-dot"></span> K-POP PHOTO ARCHIVE</p>
-          <h1>Every era.<br><span>One archive.</span></h1>
-          <p class="hero-description">Terokai foto K-pop daripada sumber awam. Cari foto kegemaran dan simpan semuanya dalam koleksi peribadi anda.</p>
-          <a class="primary-link" href="#catalogue">Terokai katalog <span>↗</span></a>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="photo-stack"><div class="photo-card card-back">✦</div><div class="photo-card card-front"><span>SP</span><strong>YOUR<br>FAVOURITE<br>ERA</strong><i>✳</i></div></div>
-          <span class="spark spark-a">✧</span><span class="spark spark-b">✳</span>
-        </div>
-        <div class="hero-foot"><span>01 / DISCOVER</span><span>CURATED FROM PUBLIC SOURCES</span></div>
-      </section>
-
-      <section class="catalogue-section" id="catalogue">
-        <div class="section-heading">
-          <div><p class="eyebrow">DISCOVER SOMETHING NEW</p><h2>Photo catalogue<span class="accent-dot">.</span></h2></div>
-          <div class="result-count"><strong id="resultCount">—</strong><span>PHOTOS</span></div>
-        </div>
-        <div class="catalogue-tools">
-          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Cari nama, tajuk atau foto…" autocomplete="off"><kbd>⌕</kbd></label>
-          <button class="filter-button active" id="allFilter" type="button">Semua foto</button>
-          <button class="filter-button" id="savedFilter" type="button">Disimpan <span id="savedFilterCount">0</span></button>
-        </div>
-        <div class="status-line" id="apiStatus" role="status" aria-live="polite"><span class="spinner"></span> Menghubungkan ke arkib foto…</div>
-        <div class="photo-grid" id="photoGrid"></div>
-        <div class="empty-state" id="emptyState" hidden><span>✳</span><h3>Tiada foto ditemui</h3><p>Cuba kata carian lain atau semak semula sebentar lagi.</p></div>
-        <div class="load-more-wrap"><button class="load-more" id="loadMore" type="button" hidden>Muat lebih banyak <span>↓</span></button></div>
-      </section>
-
-      <section class="saved-section" id="saved">
-        <div class="section-heading"><div><p class="eyebrow">YOUR PERSONAL SPACE</p><h2>Saved collection<span class="accent-dot">.</span></h2></div><button class="text-button" id="clearSaved" type="button">Kosongkan koleksi</button></div>
-        <div class="saved-grid" id="savedGrid"></div>
-        <p class="saved-empty" id="savedEmpty">Foto yang anda simpan akan dipaparkan di sini.</p>
-      </section>
-    </main>
-
-    <footer><a class="wordmark footer-mark" href="/"><span class="logo-mark">✳</span><span>STARPOP</span></a><p>Imej dipaparkan daripada hos asal. Hak foto kekal milik pemilik sumber.</p><span class="footer-version">PHOTO ARCHIVE · 2026</span></footer>
-  </div>
-  <script src="/app.js?v=3" defer></script>
-</body>
-</html>
+<div class="app">
+<header class="topbar"><a class="brand" href="/"><span class="brand-icon">✳</span> STARPOP</a><nav><a class="active" href="#gacha">Gacha</a><a href="#collection">My collection <b id="collectionCount">0</b></a></nav><div class="header-chip">FREE PLAY</div></header>
+<main>
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">✦ YOUR NEXT FAVOURITE CARD AWAITS</p><h1>Collect your<br><em>favorite era.</em></h1><p>Tarik photocard K-pop rawak, temui rarity dan lengkapkan koleksi anda.</p><a class="hero-cta" href="#gacha">START PULLING <span>↓</span></a></div>
+<div class="hero-visual" aria-hidden="true"><div class="glow"></div><div class="floating-card card-a"><span>STARPOP</span><b>✦</b><small>LIMITED EDITION</small></div><div class="floating-card card-b"><span>YOUR IDOL</span><b>✳</b><small>PHOTOCARD</small></div><div class="floating-card card-c"><span>SP COLLECTION</span><b>★</b><small>NEW DROP</small></div></div>
+<div class="hero-bottom"><span>01 / DISCOVER</span><span>COLLECT · TRADE WITH FRIENDS · REPEAT</span></div>
+</section>
+<section class="gacha-section" id="gacha">
+<div class="section-top"><div><p class="eyebrow">THE GACHA ROOM</p><h2>Pick your pull<span>.</span></h2></div><div class="pool-count"><strong id="poolCount">—</strong><small>AVAILABLE CARDS</small></div></div>
+<div class="banner"><div class="banner-symbol">✧</div><div><strong>STARLIGHT COLLECTION</strong><small>Official public photo source · Free pulls only</small></div><span class="banner-tag">LIVE POOL</span></div>
+<div class="pull-actions"><button class="pull-button single" id="pullOne"><span class="pull-number">01</span><span><b>PULL 1</b><small>One photocard</small></span><i>✦</i></button><button class="pull-button multi" id="pullTen"><span class="pull-number">10</span><span><b>PULL 10</b><small>Ten photocards</small></span><i>✧</i></button></div>
+<div class="rates"><span>RARITY RATES</span><span class="rate common">N <b>70%</b></span><span class="rate rare">R <b>20%</b></span><span class="rate sr">SR <b>8%</b></span><span class="rate ur">SSR <b>2%</b></span></div>
+<div class="status" id="status" role="status" aria-live="polite"><span class="spinner"></span> Menghubungkan ke sumber kad…</div>
+</section>
+<section class="result-section" id="results" hidden><div class="section-top"><div><p class="eyebrow">YOUR LATEST RESULT</p><h2>Pull results<span>.</span></h2></div><button class="small-button" id="closeResults">CLOSE ×</button></div><div class="result-grid" id="resultGrid"></div><p class="result-note" id="resultNote"></p></section>
+<section class="collection-section" id="collection"><div class="section-top"><div><p class="eyebrow">YOUR PERSONAL VAULT</p><h2>My collection<span>.</span></h2></div><div class="pool-count"><strong id="uniqueCount">0</strong><small>UNIQUE CARDS</small></div></div><div class="collection-tools"><input id="collectionSearch" type="search" placeholder="Cari kad dalam koleksi…"><button id="sortCollection" class="small-button">RECENT ↓</button></div><div class="collection-grid" id="collectionGrid"></div><div class="empty" id="collectionEmpty"><span>✧</span><b>Your collection starts here</b><small>Tekan Pull 1 atau Pull 10 untuk mendapatkan kad pertama.</small></div></section>
+<section class="history-section"><div class="section-top"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Pull history<span>.</span></h2></div><button class="small-button" id="clearHistory">CLEAR</button></div><div id="historyList" class="history-list"></div><p class="history-empty" id="historyEmpty">Belum ada rekod pull.</p></section>
+</main>
+<footer><a class="brand" href="/"><span class="brand-icon">✳</span> STARPOP</a><p>Fan-made photocard game. Images remain hosted by their original sources.</p><small>FREE PLAY · NO PURCHASES</small></footer>
+</div>
+<div class="modal" id="cardModal" hidden><button class="modal-backdrop" id="modalBackdrop" aria-label="Close"></button><div class="modal-card"><button class="modal-close" id="modalClose">×</button><img id="modalImage" alt=""><div><p id="modalRarity"></p><h3 id="modalTitle"></h3><small id="modalMeta"></small></div></div></div>
+<script src="/app.js?v=4" defer></script>
+</body></html>
