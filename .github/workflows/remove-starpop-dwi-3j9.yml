@@ -33,7 +33,7 @@ jobs:
             response_file="$(mktemp)"
             status="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' \
               -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects?page=${page}&per_page=50")"
+              "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects?page=${page}&per_page=20")"
             projects="$(cat "$response_file")"
             rm -f "$response_file"
 
@@ -56,7 +56,7 @@ jobs:
             fi
 
             count="$(echo "$projects" | jq '.result | length')"
-            if [ "$count" -lt 50 ]; then
+            if [ "$count" -lt 20 ]; then
               break
             fi
             page=$((page + 1))
