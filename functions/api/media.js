@@ -1,13 +1,33 @@
 const KPOPRS_API = "https://kpoprs-api.mlvv.workers.dev/media";
 
+function imageCandidates(record) {
+  const sizes = record?.media_details?.sizes || {};
+  const embedded = record?._embedded?.["wp:featuredmedia"]?.[0] || {};
+  return [
+    record?.source_url,
+    ...Object.values(sizes).map((size) => size?.source_url),
+    embedded?.source_url,
+    embedded?.media_details?.sizes?.large?.source_url,
+    record?.jetpack_featured_media_url,
+    record?.guid?.rendered
+  ];
+}
+
 function safeImage(value) {
   if (typeof value !== "string" || !value.trim()) return null;
   try {
-    const parsed = new URL(value);
+    const parsed = new URL(value.trim());
+    if (parsed.protocol === "http:") parsed.protocol = "https:";
     return parsed.protocol === "https:" ? parsed.toString() : null;
   } catch {
     return null;
   }
+}
+
+function cleanText(value) {
+  return typeof value === "string"
+    ? value.replace(/<[^>]*>/g, "").replace(/&#038;/g, "&").trim()
+    : "";
 }
 
 export async function onRequest({ request }) {
@@ -28,48 +48,55 @@ export async function onRequest({ request }) {
       headers: { Accept: "application/json" },
       cf: { cacheTtl: 300, cacheEverything: true }
     });
-  } catch {
-    return Response.json({ items: [], count: 0, error: "Tidak dapat menghubungi Kpoprs." }, {
+  } catch (error) {
+    return Response.json({ items: [], count: 0, error: "Tidak dapat menghubungi Kpoprs.", detail: String(error) }, {
       status: 502,
       headers: { "Cache-Control": "no-store" }
     });
   }
+
   if (!response.ok) {
-    return Response.json({ items: [], count: 0, error: `Kpoprs memulangkan HTTP ${response.status}.` }, {
+    const detail = (await response.text()).slice(0, 400);
+    return Response.json({
+      items: [],
+      count: 0,
+      error: `Kpoprs memulangkan HTTP ${response.status}.`,
+      detail
+    }, {
       status: response.status === 429 ? 429 : 502,
       headers: { "Cache-Control": "no-store" }
     });
   }
 
-  let records;
+  let payload;
   try {
-    records = await response.json();
+    payload = await response.json();
   } catch {
     return Response.json({ items: [], count: 0, error: "Respons Kpoprs bukan JSON yang sah." }, { status: 502 });
   }
-  if (!Array.isArray(records)) {
+
+  const records = Array.isArray(payload) ? payload
+    : Array.isArray(payload?.items) ? payload.items
+    : Array.isArray(payload?.data) ? payload.data
+    : null;
+  if (!records) {
     return Response.json({ items: [], count: 0, error: "Format data media Kpoprs tidak sah." }, { status: 502 });
   }
 
   const items = records.flatMap((record) => {
-    const sizes = record?.media_details?.sizes || {};
-    const image = safeImage(
-      record?.source_url ||
-      sizes.medium_large?.source_url ||
-      sizes.large?.source_url ||
-      sizes.medium?.source_url
-    );
+    const image = imageCandidates(record).map(safeImage).find(Boolean);
     if (!image) return [];
-    const title = typeof record?.title?.rendered === "string"
-      ? record.title.rendered.replace(/<[^>]*>/g, "").trim() : "";
+    const title = cleanText(record?.title?.rendered || record?.title || record?.name);
+    const alt = cleanText(record?.alt_text || record?.alt || record?.description?.rendered);
+    const source = typeof record?.link === "string" && /^https?:\/\//i.test(record.link)
+      ? record.link.replace(/^http:/i, "https:") : "https://dbkpop.com/";
     return [{
-      id: record.id,
+      id: String(record?.id ?? image),
       image,
-      alt: record.alt_text || title || "Foto K-pop",
-      title: title || record.alt_text || "Foto K-pop",
-      source: typeof record.link === "string" && record.link.startsWith("https://")
-        ? record.link : "https://dbkpop.com/",
-      date: record.date || ""
+      alt: alt || title || "Foto K-pop",
+      title: title || alt || "Foto K-pop",
+      source,
+      date: record?.date || ""
     }];
   });
 
