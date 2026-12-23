@@ -64,6 +64,7 @@ function render() {
     : "Belum ada foto tersedia daripada sumber API.";
   const saved = items.filter((item) => collection.has(item.id));
   $("#savedCount").textContent = collection.size;
+  $("#savedTotal").textContent = collection.size;
   $("#savedCollection").innerHTML = saved.map((item) => cardMarkup(item, true)).join("");
   $("#savedEmpty").hidden = saved.length > 0;
   $("#savedEmpty").textContent = "Koleksi kamu masih kosong. Pilih foto daripada katalog.";
