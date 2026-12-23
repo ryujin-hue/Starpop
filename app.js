@@ -78,8 +78,10 @@ async function loadCatalogue() {
   $("#status").textContent = "Sedang memuatkan foto daripada Kpoprs…";
   try {
     const response = await fetch("/api/media?per_page=50&page=1", { cache: "no-store" });
-    if (!response.ok) throw new Error(`API memulangkan HTTP ${response.status}`);
-    const payload = await response.json();
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.error || payload.detail || `API memulangkan HTTP ${response.status}`);
+    }
     if (!Array.isArray(payload.items)) throw new Error("Format respons API tidak sah.");
     items = payload.items.map(normalize).filter(Boolean);
     $("#status").textContent = items.length
@@ -87,7 +89,7 @@ async function loadCatalogue() {
       : "API berjaya dihubungi tetapi belum memulangkan foto.";
   } catch (error) {
     console.error("STARPOP catalogue:", error);
-    $("#status").textContent = "Tidak dapat memuatkan katalog. Sila cuba semula kemudian.";
+    $("#status").textContent = `Gagal memuatkan katalog: ${error.message || "Ralat tidak diketahui"}`;
   }
   render();
 }
