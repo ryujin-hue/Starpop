@@ -24,23 +24,38 @@ jobs:
           : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN secret}"
           : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID secret}"
 
-          projects="$(curl --fail --silent --show-error \
+          response_file="$(mktemp)"
+          status="$(curl --silent --show-error -o "$response_file" -w '%{http_code}' \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects?per_page=100")"
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects")"
+          projects="$(cat "$response_file")"
+          rm -f "$response_file"
 
-          echo "${projects}" | jq -e '.success == true' >/dev/null
-          exact_name="$(echo "${projects}" | jq -r '.result[]? | select(.name == "starpop-dwi-3j9") | .name' | head -n 1)"
+          if [ "$status" != "200" ]; then
+            echo "Cloudflare project-list request failed (HTTP $status)."
+            echo "$projects" | jq -r '.errors[]?.message // empty' || true
+            exit 1
+          fi
+          echo "$projects" | jq -e '.success == true' >/dev/null
 
-          if [ -z "${exact_name}" ]; then
-            echo "No Pages project named exactly starpop-dwi-3j9 was found. No project was deleted."
+          exact_name="$(echo "$projects" | jq -r '.result[]? | select(.name == "starpop-dwi-3j9") | .name' | head -n 1)"
+          if [ -z "$exact_name" ]; then
+            echo "No Pages project named exactly starpop-dwi-3j9 was found. Nothing was deleted."
             exit 0
           fi
 
-          echo "Found the exact accidental project. Removing starpop-dwi-3j9 only."
-          deleted="$(curl --fail --silent --show-error -X DELETE \
+          response_file="$(mktemp)"
+          status="$(curl --silent --show-error -X DELETE -o "$response_file" -w '%{http_code}' \
             -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
             "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/starpop-dwi-3j9")"
+          deleted="$(cat "$response_file")"
+          rm -f "$response_file"
 
-          echo "${deleted}" | jq -e '.success == true' >/dev/null
+          if [ "$status" != "200" ]; then
+            echo "Cloudflare deletion request failed (HTTP $status)."
+            echo "$deleted" | jq -r '.errors[]?.message // empty' || true
+            exit 1
+          fi
+          echo "$deleted" | jq -e '.success == true' >/dev/null
           echo "Successfully deleted Pages project starpop-dwi-3j9."
-          echo "The production project starpop-dwi was not touched."
+          echo "Production project starpop-dwi was not touched."
