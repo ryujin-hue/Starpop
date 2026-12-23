@@ -1,8 +1,34 @@
 <!doctype html>
-<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff75b5"><title>STARPOP — Photocard Gacha</title><link rel="stylesheet" href="/styles.css?v=20261223-3"></head>
-<body><div class="wrap"><header><a class="brand" href="#"><i>✦</i> STARPOP</a><nav><button id="theme" aria-label="Tukar tema">☾</button><button id="sound" aria-label="Bunyi">♫</button></nav></header>
-<section class="hero"><div><small>YOUR NEXT BIAS IS HERE</small><h1>Koleksi kad<br><em>impian kamu.</em></h1><p>Tarik kad, kumpul bintang dan lengkapkan koleksi STARPOP.</p><label>✧ Jaminan SSR dalam <b id="pityLeft">50</b> pull</label></div><div class="heroCard">✦<strong>SPECIAL<br>EDITION</strong>★</div></section>
-<section class="panel"><div class="heading"><div><small>GACHA STATION</small><h2>Jom buat pull!</h2></div><div class="total"><b id="pullCount">0</b><small>JUMLAH PULL</small></div></div><div class="rates"><span>N <b>55%</b></span><span>R <b>30%</b></span><span>SR <b>12%</b></span><span>SSR <b>3%</b></span></div><div class="pulls"><button id="pullOne">✧ <b>Pull 1</b><small>1 kad</small></button><button id="pullTen">✦ <b>Pull 10</b><small>10 kad sekali gus</small></button></div><p class="note">Demo sahaja · Tiada pembelian atau mata wang sebenar.</p></section>
-<section id="results" hidden><div class="heading"><h2>Kad baharu kamu</h2><button id="close">Tutup ✕</button></div><div class="cards" id="resultCards"></div></section>
-<section class="panel"><div class="heading"><div><small>ALBUM PERIBADI</small><h2>Koleksi saya <sup id="uniqueCount">0</sup></h2></div><button class="reset" id="reset">↻ Reset</button></div><div class="tools"><div id="filters"><button class="active" data-filter="ALL">Semua</button><button data-filter="N">N</button><button data-filter="R">R</button><button data-filter="SR">SR</button><button data-filter="SSR">SSR</button></div><label><input type="checkbox" id="dupes"> Berganda sahaja</label></div><div class="cards" id="collection"></div><p id="empty">Album kamu masih kosong. Buat pull pertama untuk mula mengumpul! ✨</p></section>
-<section class="panel"><div class="heading"><div><small>SANDBOX</small><h2>Mod ujian</h2></div><b class="tag">SIMULASI</b></div><p class="note">Simulasikan 1,000 pull untuk menguji kadar rarity dan sistem jaminan SSR. Tidak mengubah koleksi utama.</p><button id="test" class="test">▶ Simulasi 1,000 pull</button><div id="testResults" hidden><div id="summary" class="summary"></div><div id="bars"></div><p id="extra"></p></div></section><footer>STARPOP ✦ Fan-made demo <span>Data rekaan · v1.0</span></footer></div><div id="overlay" hidden><div>✦<p>MEMBUKA KAD...</p><i></i></div></div><script src="/app.js?v=20261223-3"></script></body></html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff75b5">
+<title>STARPOP — K-pop Photocard Catalogue</title>
+<link rel="stylesheet" href="/styles.css?v=20261223-catalogue">
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="#"><i>✦</i> STARPOP</a><nav><button id="theme" aria-label="Tukar tema">☾</button></nav></header>
+<section class="hero">
+  <div><small>K-POP PHOTOCARD ARCHIVE</small><h1>Terokai foto<br><em>pilihan kamu.</em></h1>
+  <p>Jelajah foto K-pop daripada sumber awam dan simpan pilihan ke koleksi peribadi.</p>
+  <label>✧ Katalog foto · Percuma</label></div>
+  <div class="heroCard">✦<strong>PHOTO<br>ARCHIVE</strong>★</div>
+</section>
+<section class="panel">
+  <div class="heading"><div><small>KPOP PHOTOCARD</small><h2>Katalog foto</h2></div><div class="total"><b id="savedCount">0</b><small>DISIMPAN</small></div></div>
+  <p id="status" class="note">Menyediakan katalog…</p>
+  <label class="catalogue-search"><span>⌕</span><input id="search" type="search" placeholder="Cari tajuk atau teks foto…" autocomplete="off"></label>
+  <div id="catalogue" class="cards"></div>
+  <p id="empty" hidden>Memuatkan katalog…</p>
+</section>
+<section class="panel">
+  <div class="heading"><div><small>ALBUM PERIBADI</small><h2>Koleksi saya <sup id="savedCount">0</sup></h2></div><button class="reset" id="clearCollection">Kosongkan</button></div>
+  <div id="savedCollection" class="cards"></div>
+  <p id="savedEmpty">Koleksi kamu masih kosong. Pilih foto daripada katalog.</p>
+</section>
+<footer>STARPOP ✦ K-pop photo catalogue <span>Imej kekal di hos asal · v2.0</span></footer>
+</div>
+<script src="/app.js?v=20261223-catalogue"></script>
+</body></html>
