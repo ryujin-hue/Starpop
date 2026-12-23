@@ -1,4 +1,4 @@
-name: Deploy STARPOP to Cloudflare Pages
+name: Deploy STARPOP Next and retire old site
 
 on:
   push:
@@ -9,36 +9,49 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  deploy-new:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Verify static site files
+      - name: Verify website and API proxy
         run: |
           test -f index.html
           test -f styles.css
           test -f app.js
-          test -f data/cards.json
-
+          test -f functions/api/media.js
+          test -f legacy-offline/index.html
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install Wrangler
         run: npm install --global wrangler
-
-      - name: Ensure Cloudflare Pages project exists
+      - name: Ensure new Pages project exists
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          wrangler pages project create starpop-dwi --production-branch main || true
-
-      - name: Deploy to Cloudflare Pages
+        run: wrangler pages project create starpop-next --production-branch main || true
+      - name: Deploy new STARPOP
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: wrangler pages deploy . --project-name=starpop-dwi --branch=main --commit-dirty=true
+        run: wrangler pages deploy . --project-name=starpop-next --branch=main
+
+  retire-old:
+    needs: deploy-new
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Wrangler
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Wrangler
+        run: npm install --global wrangler
+      - name: Replace old website with retirement page
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler pages deploy legacy-offline --project-name=starpop-dwi --branch=main
