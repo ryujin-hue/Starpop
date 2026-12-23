@@ -9,15 +9,18 @@ Demo gacha photocard rekaan untuk ujian. HTML, CSS dan JavaScript sahaja; tiada 
 - Mod cerah/gelap dan simulasi 1,000 pull.
 - Data rekaan berasingan di data/cards.json.
 
+## Deploy automatik
+GitHub Actions menjalankan deployment Cloudflare Pages apabila ada push ke `main`. Workflow: `.github/workflows/deploy.yml`. Ia menggunakan repository secrets `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`.
+
 ## Run di komputer
 Jalankan dalam folder projek: `python -m http.server 8000`, kemudian buka http://localhost:8000. Perlu local server kerana browser fetch JSON tidak berfungsi dengan pasti melalui file://.
 
-## Deploy percuma ke Cloudflare Pages
+## Deploy manual ke Cloudflare Pages
 1. Sambungkan repository GitHub ke Cloudflare Pages.
 2. Framework preset: None.
 3. Build command: kosong.
 4. Build output directory: `/` (root).
-5. Deploy. Ini laman statik, tiada build step atau environment variables diperlukan.
+5. Deploy. Ini laman statik, tiada build step diperlukan.
 
 GitHub Pages juga boleh digunakan melalui Settings → Pages → Deploy from a branch → main → /(root).
 
