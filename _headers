@@ -1,10 +1,12 @@
-/ 
+/
   Cache-Control: no-cache, no-store, must-revalidate
 /index.html
   Cache-Control: no-cache, no-store, must-revalidate
-/app.js
+/styles.css
   Cache-Control: no-cache, no-store, must-revalidate
-/data/cards.json
+/core.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/app.js
   Cache-Control: no-cache, no-store, must-revalidate
 /api/*
   Cache-Control: no-store

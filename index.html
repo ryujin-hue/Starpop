@@ -1,35 +1,286 @@
 <!doctype html>
-<html lang="ms">
+<html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d1c">
-<meta name="description" content="STARPOP — K-pop photocard gacha. Pull, collect and complete your favourite eras.">
-<title>STARPOP — Photocard Gacha</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=4">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080613">
+<meta name="description" content="STARPOP — a premium K-pop photocard gacha. Pull real artwork from Kpoprs, collect N to SSR cards and build your vault. Free to play.">
+<title>STARPOP — K-pop Photocard Gacha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
-<div class="app">
-<header class="topbar"><a class="brand" href="/"><span class="brand-icon">✳</span> STARPOP</a><nav><a class="active" href="#gacha">Gacha</a><a href="#collection">My collection <b id="collectionCount">0</b></a></nav><div class="header-chip">FREE PLAY</div></header>
-<main>
-<section class="hero">
-<div class="hero-copy"><p class="eyebrow">✦ YOUR NEXT FAVOURITE CARD AWAITS</p><h1>Collect your<br><em>favorite era.</em></h1><p>Tarik photocard K-pop rawak, temui rarity dan lengkapkan koleksi anda.</p><a class="hero-cta" href="#gacha">START PULLING <span>↓</span></a></div>
-<div class="hero-visual" aria-hidden="true"><div class="glow"></div><div class="floating-card card-a"><span>STARPOP</span><b>✦</b><small>LIMITED EDITION</small></div><div class="floating-card card-b"><span>YOUR IDOL</span><b>✳</b><small>PHOTOCARD</small></div><div class="floating-card card-c"><span>SP COLLECTION</span><b>★</b><small>NEW DROP</small></div></div>
-<div class="hero-bottom"><span>01 / DISCOVER</span><span>COLLECT · TRADE WITH FRIENDS · REPEAT</span></div>
-</section>
-<section class="gacha-section" id="gacha">
-<div class="section-top"><div><p class="eyebrow">THE GACHA ROOM</p><h2>Pick your pull<span>.</span></h2></div><div class="pool-count"><strong id="poolCount">—</strong><small>AVAILABLE CARDS</small></div></div>
-<div class="banner"><div class="banner-symbol">✧</div><div><strong>STARLIGHT COLLECTION</strong><small>Official public photo source · Free pulls only</small></div><span class="banner-tag">LIVE POOL</span></div>
-<div class="pull-actions"><button class="pull-button single" id="pullOne"><span class="pull-number">01</span><span><b>PULL 1</b><small>One photocard</small></span><i>✦</i></button><button class="pull-button multi" id="pullTen"><span class="pull-number">10</span><span><b>PULL 10</b><small>Ten photocards</small></span><i>✧</i></button></div>
-<div class="rates"><span>RARITY RATES</span><span class="rate common">N <b>70%</b></span><span class="rate rare">R <b>20%</b></span><span class="rate sr">SR <b>8%</b></span><span class="rate ur">SSR <b>2%</b></span></div>
-<div class="status" id="status" role="status" aria-live="polite"><span class="spinner"></span> Menghubungkan ke sumber kad…</div>
-</section>
-<section class="result-section" id="results" hidden><div class="section-top"><div><p class="eyebrow">YOUR LATEST RESULT</p><h2>Pull results<span>.</span></h2></div><button class="small-button" id="closeResults">CLOSE ×</button></div><div class="result-grid" id="resultGrid"></div><p class="result-note" id="resultNote"></p></section>
-<section class="collection-section" id="collection"><div class="section-top"><div><p class="eyebrow">YOUR PERSONAL VAULT</p><h2>My collection<span>.</span></h2></div><div class="pool-count"><strong id="uniqueCount">0</strong><small>UNIQUE CARDS</small></div></div><div class="collection-tools"><input id="collectionSearch" type="search" placeholder="Cari kad dalam koleksi…"><button id="sortCollection" class="small-button">RECENT ↓</button></div><div class="collection-grid" id="collectionGrid"></div><div class="empty" id="collectionEmpty"><span>✧</span><b>Your collection starts here</b><small>Tekan Pull 1 atau Pull 10 untuk mendapatkan kad pertama.</small></div></section>
-<section class="history-section"><div class="section-top"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Pull history<span>.</span></h2></div><button class="small-button" id="clearHistory">CLEAR</button></div><div id="historyList" class="history-list"></div><p class="history-empty" id="historyEmpty">Belum ada rekod pull.</p></section>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.4l2.7 6.5 7 .6-5.3 4.6 1.6 6.9L12 17.3 6 21l1.6-6.9L2.3 9.5l7-.6L12 2.4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.6 12 3l9 7.6V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-gacha" viewBox="0 0 24 24"><path d="M11 3l1.8 4.7L17.5 9.5l-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-collection" viewBox="0 0 24 24"><path d="M4 7.5 12 3l8 4.5-8 4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5 12 21l8-4.5"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.2 12a8.8 8.8 0 1 0 2.9-6.5"/><path d="M3 4v4h4"/><path d="M12 7.2v5.2l3.2 1.9"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.4-3.4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2.6 20h18.8z"/><path d="M12 9v5"/><path d="M12 17.2v.3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6.2 7l1 13h9.6l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M11 2.5l1.8 5L17.8 9.3l-5 1.8L11 16l-1.8-4.9L4.2 9.3l5-1.8z"/><path d="M18.8 15.2l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="#/" aria-label="STARPOP — Home">
+      <span class="brand-mark" aria-hidden="true"><svg class="icon icon-fill"><use href="#i-star"/></svg></span>
+      <span class="brand-name">STAR<span>POP</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#/" data-route="home">Home</a>
+      <a href="#/gacha" data-route="gacha">Gacha</a>
+      <a href="#/collection" data-route="collection">Collection</a>
+      <a href="#/history" data-route="history">History</a>
+    </nav>
+    <div class="header-meta">
+      <span class="free-pill"><svg class="icon"><use href="#i-spark"/></svg> Free play</span>
+    </div>
+  </div>
+</header>
+
+<nav class="mobile-nav" aria-label="Mobile primary">
+  <a href="#/" data-route="home"><svg class="icon"><use href="#i-home"/></svg><span>Home</span></a>
+  <a href="#/gacha" data-route="gacha"><svg class="icon"><use href="#i-gacha"/></svg><span>Gacha</span></a>
+  <a href="#/collection" data-route="collection"><svg class="icon"><use href="#i-collection"/></svg><span>Collection</span></a>
+  <a href="#/history" data-route="history"><svg class="icon"><use href="#i-history"/></svg><span>History</span></a>
+</nav>
+
+<main id="main">
+  <section class="view" id="view-home" data-view="home" aria-labelledby="homeTitle">
+    <section class="container hero" aria-labelledby="homeTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> K-POP PHOTOCARD GACHA</p>
+        <h1 class="hero-title" id="homeTitle" tabindex="-1">Your K-pop <span class="grad">Collection</span> Starts Here.</h1>
+        <p class="hero-lead">Pull real photocard artwork from Kpoprs, chase N to SSR rarities and grow a collection that feels like yours.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#/gacha">Start Pulling <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="#/collection">View Collection</a>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Pool</dt><dd data-pool-count>—</dd></div>
+          <div><dt>Cards owned</dt><dd data-total-cards>0</dd></div>
+          <div><dt>Unique</dt><dd data-unique-cards>0</dd></div>
+        </dl>
+      </div>
+      <div class="hero-stage" aria-label="Featured photocards from the live pool">
+        <div class="hero-halo" aria-hidden="true"></div>
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <div class="hero-cards" id="heroCards">
+          <div class="hero-card skeleton" aria-hidden="true"></div>
+          <div class="hero-card hero-card-2 skeleton" aria-hidden="true"></div>
+          <div class="hero-card skeleton" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="featuredTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">FEATURED COLLECTION</p>
+          <h2 id="featuredTitle">The Starlight Collection<span class="accent">.</span></h2>
+        </div>
+        <p class="section-note">Fresh artwork straight from the live Kpoprs pool.</p>
+      </div>
+      <div class="featured-panel glass" id="featuredPanel">
+        <div class="featured-skeleton" aria-hidden="true">
+          <div class="skeleton featured-skel-visual"></div>
+          <div class="featured-skel-copy">
+            <div class="skeleton skel-line short"></div>
+            <div class="skeleton skel-line tall"></div>
+            <div class="skeleton skel-line"></div>
+            <div class="skeleton skel-line short"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="gacha" aria-labelledby="gachaTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">THE GACHA ROOM</p>
+          <h2 id="gachaTitle">Pick your pull<span class="accent">.</span></h2>
+        </div>
+        <p class="section-note">Free pulls only. Every card is a real photocard from the API.</p>
+      </div>
+      <div class="gacha-room" data-gacha-room></div>
+    </section>
+
+    <section class="section container" aria-labelledby="previewTitle">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">YOUR VAULT</p>
+          <h2 id="previewTitle">Your collection<span class="accent">.</span></h2>
+        </div>
+        <a class="btn btn-ghost" href="#/collection">View full collection <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+      </div>
+      <div class="vault-panel glass" id="collectionPreview"></div>
+    </section>
+  </section>
+  <section class="view" id="view-gacha" data-view="gacha" aria-labelledby="gachaPageTitle" hidden>
+    <div class="container page-head">
+      <p class="eyebrow">THE GACHA ROOM</p>
+      <h1 id="gachaPageTitle" tabindex="-1">Pick your pull<span class="accent">.</span></h1>
+      <p class="page-lead">Every pull is free. Each photocard comes from the live Kpoprs pool, and rarities roll from N to SSR.</p>
+    </div>
+    <div class="container">
+      <div class="gacha-room" data-gacha-room></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-collection" data-view="collection" aria-labelledby="collectionPageTitle" hidden>
+    <div class="container page-head">
+      <p class="eyebrow">YOUR VAULT</p>
+      <h1 id="collectionPageTitle" tabindex="-1">My Collection<span class="accent">.</span></h1>
+      <p class="page-lead">Every photocard you pull is saved on this device. Search, filter and sort your vault.</p>
+    </div>
+    <div class="container">
+      <div class="collection-summary glass" id="collectionSummary"></div>
+      <div class="collection-toolbar">
+        <label class="search-field">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span class="sr-only">Search collection</span>
+          <input id="collectionSearch" type="search" placeholder="Search by title, idol or group…" autocomplete="off">
+        </label>
+        <label class="select-field">
+          <span class="sr-only">Sort collection</span>
+          <select id="collectionSort">
+            <option value="recent">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="rarity">Rarity high to low</option>
+            <option value="duplicates">Most duplicates</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-row" role="group" aria-label="Filter by rarity">
+        <button type="button" class="filter-chip is-active" data-rarity="all" aria-pressed="true">All <b data-rarity-count="all">0</b></button>
+        <button type="button" class="filter-chip rarity-n" data-rarity="N" aria-pressed="false"><i class="dot"></i>N <b>0</b></button>
+        <button type="button" class="filter-chip rarity-r" data-rarity="R" aria-pressed="false"><i class="dot"></i>R <b>0</b></button>
+        <button type="button" class="filter-chip rarity-sr" data-rarity="SR" aria-pressed="false"><i class="dot"></i>SR <b>0</b></button>
+        <button type="button" class="filter-chip rarity-ssr" data-rarity="SSR" aria-pressed="false"><i class="dot"></i>SSR <b>0</b></button>
+      </div>
+      <p class="result-count" id="collectionResultCount" aria-live="polite"></p>
+      <div class="card-grid" id="collectionGrid"></div>
+      <div class="empty-state" id="collectionEmptyAll" hidden>
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-collection"/></svg></span>
+        <h3>Your collection starts here</h3>
+        <p>Pull your first photocard to open the vault. Every card you keep is saved on this device.</p>
+        <a class="btn btn-primary" href="#/gacha"><svg class="icon"><use href="#i-spark"/></svg> Start pulling</a>
+      </div>
+      <div class="empty-state" id="collectionEmptyFilter" hidden>
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-search"/></svg></span>
+        <h3>No cards match your filters</h3>
+        <p>Try a different search term or rarity filter.</p>
+        <button type="button" class="btn btn-ghost js-clear-filters">Clear filters</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-history" data-view="history" aria-labelledby="historyPageTitle" hidden>
+    <div class="container page-head page-head-row">
+      <div>
+        <p class="eyebrow">RECENT ACTIVITY</p>
+        <h1 id="historyPageTitle" tabindex="-1">Pull History<span class="accent">.</span></h1>
+        <p class="page-lead">A log of your latest pulls, stored on this device even after a refresh.</p>
+      </div>
+      <button type="button" class="btn btn-ghost danger" id="clearHistory" disabled><svg class="icon"><use href="#i-trash"/></svg> Clear history</button>
+    </div>
+    <div class="container">
+      <div class="history-summary" id="historySummary"></div>
+      <div class="history-list" id="historyList"></div>
+      <div class="empty-state" id="historyEmpty">
+        <span class="empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-history"/></svg></span>
+        <h3>No pulls recorded yet</h3>
+        <p>Your pull history will appear here after your first pull.</p>
+        <a class="btn btn-primary" href="#/gacha"><svg class="icon"><use href="#i-spark"/></svg> Open the gacha room</a>
+      </div>
+    </div>
+  </section>
 </main>
-<footer><a class="brand" href="/"><span class="brand-icon">✳</span> STARPOP</a><p>Fan-made photocard game. Images remain hosted by their original sources.</p><small>FREE PLAY · NO PURCHASES</small></footer>
-</div>
-<div class="modal" id="cardModal" hidden><button class="modal-backdrop" id="modalBackdrop" aria-label="Close"></button><div class="modal-card"><button class="modal-close" id="modalClose">×</button><img id="modalImage" alt=""><div><p id="modalRarity"></p><h3 id="modalTitle"></h3><small id="modalMeta"></small></div></div></div>
-<script src="/app.js?v=4" defer></script>
-</body></html>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <div class="footer-brand">
+      <a class="brand" href="#/" aria-label="STARPOP — Home">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon icon-fill"><use href="#i-star"/></svg></span>
+        <span class="brand-name">STAR<span>POP</span></span>
+      </a>
+      <p>Fan-made photocard game. Artwork stays on its original source.</p>
+    </div>
+    <div class="footer-meta">
+      <span>Free to play · No purchases</span>
+      <span>Card data via Kpoprs</span>
+    </div>
+  </div>
+</footer>
+
+<dialog class="modal detail-dialog" id="cardDialog" aria-labelledby="cardDialogTitle">
+  <div class="modal-panel detail-panel">
+    <button type="button" class="icon-button modal-close js-close-dialog" aria-label="Close card details"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="detail-layout">
+      <div class="detail-visual media-frame" id="detailVisual">
+        <img id="detailImage" alt="" decoding="async">
+        <div class="media-fallback"><span>Image unavailable</span></div>
+      </div>
+      <div class="detail-body">
+        <p class="eyebrow">PHOTOCARD DETAIL</p>
+        <span class="rarity-badge big" id="detailRarity">N</span>
+        <h2 id="cardDialogTitle">K-pop Photocard</h2>
+        <p class="detail-meta" id="detailMeta"></p>
+        <dl class="detail-stats">
+          <div><dt>Copies owned</dt><dd id="detailCount">×1</dd></div>
+          <div><dt>First collected</dt><dd id="detailFirst">—</dd></div>
+          <div><dt>Last pulled</dt><dd id="detailLast">—</dd></div>
+        </dl>
+        <a class="btn btn-ghost" id="detailSource" target="_blank" rel="noopener noreferrer" hidden>View original source <svg class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal reveal-dialog" id="revealDialog" aria-labelledby="revealTitle">
+  <div class="reveal-panel">
+    <header class="reveal-head">
+      <div>
+        <p class="eyebrow" id="revealEyebrow">PULL RESULT</p>
+        <h2 id="revealTitle">Pull complete</h2>
+      </div>
+      <button type="button" class="icon-button js-close-dialog" aria-label="Close pull results"><svg class="icon"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="reveal-summary" id="revealSummary"></div>
+    <div class="reveal-grid" id="revealGrid"></div>
+    <footer class="reveal-actions">
+      <button type="button" class="btn btn-primary" id="pullAgain"><svg class="icon"><use href="#i-spark"/></svg> Pull again</button>
+      <a class="btn btn-ghost" href="#/collection" id="revealCollectionLink">View collection</a>
+      <button type="button" class="btn btn-ghost js-close-dialog">Close</button>
+    </footer>
+  </div>
+</dialog>
+
+<dialog class="modal confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+  <div class="modal-panel confirm-panel">
+    <span class="confirm-icon" aria-hidden="true"><svg class="icon"><use href="#i-trash"/></svg></span>
+    <h2 id="confirmTitle">Clear pull history?</h2>
+    <p id="confirmText">This removes your pull log from this device. Your collection stays safe.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost js-close-dialog">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmClearHistory">Clear history</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="/core.js?v=5" defer></script>
+<script src="/app.js?v=5" defer></script>
+</body>
+</html>

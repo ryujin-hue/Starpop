@@ -1,0 +1,11 @@
+{
+  "name": "starpop",
+  "private": true,
+  "version": "2.0.0",
+  "description": "STARPOP — premium K-pop photocard gacha (static site on Cloudflare Pages)",
+  "scripts": {
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test tests/core.test.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}

@@ -1,31 +1,34 @@
 # STARPOP — K-pop Photocard Gacha
-Demo gacha photocard rekaan untuk ujian. HTML, CSS dan JavaScript sahaja; tiada login, backend atau pembayaran.
 
-## Ciri
-- Pull 1 / Pull 10 dengan animasi.
-- Kadar N 55%, R 30%, SR 12%, SSR 3%.
-- SSR dijamin pada pull ke-50 jika 49 pull berturut-turut sebelumnya tiada SSR.
-- Koleksi, tapisan rarity, kad berganda, Reset dan localStorage.
-- Mod cerah/gelap dan simulasi 1,000 pull.
-- Data rekaan berasingan di data/cards.json.
+Premium K-pop photocard gacha website. Static HTML, CSS and JavaScript on Cloudflare Pages, with a Pages Function proxy to the Kpoprs API. No login, no backend database, no payments.
 
-## Deploy automatik
-GitHub Actions menjalankan deployment Cloudflare Pages apabila ada push ke `main`. Workflow: `.github/workflows/deploy.yml`. Ia menggunakan repository secrets `CLOUDFLARE_API_TOKEN` dan `CLOUDFLARE_ACCOUNT_ID`.
+## Features
 
-## Run di komputer
-Jalankan dalam folder projek: `python -m http.server 8000`, kemudian buka http://localhost:8000. Perlu local server kerana browser fetch JSON tidak berfungsi dengan pasti melalui file://.
+- Premium homepage with live hero artwork, featured photocard banner, gacha room and collection preview.
+- Free Pull 1 and Pull 10 with animated card reveals (staggered for Pull 10) and a result summary.
+- Rarity system: N 70%, R 20%, SR 8%, SSR 2%. Every rarity has its own frame, badge and glow.
+- Collection page with search, rarity filters, five sort options, duplicate counts, statistics and empty states.
+- History page with pull type, date and time, obtained cards, rarity and confirmed clear.
+- Photocard detail modal with original artwork, source link, copies owned and collection dates.
+- Responsive mobile-first layout with bottom navigation; respects `prefers-reduced-motion`.
+- All photocard data and images come from the live Kpoprs API through `/api/media`. No mock cards are used.
 
-## Deploy manual ke Cloudflare Pages
-1. Sambungkan repository GitHub ke Cloudflare Pages.
-2. Framework preset: None.
-3. Build command: kosong.
-4. Build output directory: `/` (root).
-5. Deploy. Ini laman statik, tiada build step diperlukan.
+## Data and persistence
 
-GitHub Pages juga boleh digunakan melalui Settings → Pages → Deploy from a branch → main → /(root).
+- API proxy: `functions/api/media.js` → `https://kpoprs-api.mlvv.workers.dev/media`.
+- localStorage keys: `starpop-gacha-pool-v1`, `starpop-gacha-collection-v1`, `starpop-gacha-history-v1`.
+- If the API fails, STARPOP shows a clear error and a controlled Retry button. If a saved pool exists, it is used and clearly labelled as saved cards. No fake cards are generated.
 
-## Tukar data
-Edit data/cards.json. Setiap kad perlukan id unik, name, group, rarity (N/R/SR/SSR), initial dan title. Pastikan setiap rarity mempunyai sekurang-kurangnya satu kad.
+## Local development
 
-## Nota
-localStorage hanya tersimpan pada domain dan browser/peranti semasa. Simulasi tidak mengubah koleksi. Semua nama ialah rekaan; gunakan imej yang mempunyai kebenaran jika menambah gambar kelak.
+No dependencies or build step are needed. Run `python -m http.server 8000` and open the site, or use `npx wrangler pages dev .` to include the `/api/media` Function.
+
+Optional checks:
+
+- `npm run lint` — syntax and structure checks.
+- `npm test` — Node unit tests for rarity odds, data sanitising, stats, filters and history.
+- `npm run build` — verifies the static production bundle is ready.
+
+## Deployment
+
+Push to `main`. GitHub Actions (`.github/workflows/deploy.yml`) deploys the repository root to Cloudflare Pages project `starpop-next` (`https://starpop-next.pages.dev/`) using the existing `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets. The old `starpop-dwi` project is kept as the retirement page.
