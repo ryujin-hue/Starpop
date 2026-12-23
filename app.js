@@ -1,149 +1,22 @@
-const $ = (selector) => document.querySelector(selector);
-const STORAGE_KEY = "starpop-photo-archive-v3";
-const PAGE_SIZE = 30;
-let photos = [];
-let saved = new Set();
-let page = 1;
-let hasMore = true;
-let loading = false;
-let savedOnly = false;
-let query = "";
-
-function text(value) {
-  return String(value ?? "").replace(/<[^>]*>/g, "").replace(/&#038;/g, "&").trim();
-}
-function safeUrl(value) {
-  if (typeof value !== "string" || !value.trim()) return "";
-  try {
-    const url = new URL(value.trim());
-    if (url.protocol === "http:") url.protocol = "https:";
-    return url.protocol === "https:" ? url.href : "";
-  } catch { return ""; }
-}
-function imageUrl(item) {
-  const sizes = item?.media_details?.sizes || {};
-  const embedded = item?._embedded?.["wp:featuredmedia"]?.[0] || {};
-  const values = [
-    item?.image, item?.source_url,
-    ...Object.values(sizes).map((size) => size?.source_url),
-    embedded?.source_url, embedded?.media_details?.sizes?.large?.source_url,
-    item?.jetpack_featured_media_url, item?.guid?.rendered
-  ];
-  return values.map(safeUrl).find(Boolean) || "";
-}
-function normalize(item) {
-  const image = imageUrl(item);
-  if (!image) return null;
-  const title = text(item?.title?.rendered || item?.title || item?.name || item?.alt_text) || "Foto K-pop";
-  const source = safeUrl(item?.link) || "https://dbkpop.com/";
-  return { id: String(item?.id ?? image), image, title, alt: text(item?.alt_text) || title, source };
-}
-function loadSaved() {
-  try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (Array.isArray(value)) saved = new Set(value.map(String));
-  } catch { saved = new Set(); }
-}
-function persistSaved() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...saved]));
-}
-function updateSavedCount() {
-  $("#savedBadge").textContent = saved.size;
-  $("#savedFilterCount").textContent = saved.size;
-}
-function card(photo) {
-  const isSaved = saved.has(photo.id);
-  return `<article class="photo-card-item">
-    <div class="photo-frame">
-      <div class="photo-fallback" aria-hidden="true">✳</div>
-      <img src="${photo.image}" alt="${photo.alt}" loading="lazy" decoding="async">
-      <button class="save-button ${isSaved ? "saved" : ""}" data-save="${encodeURIComponent(photo.id)}" aria-label="${isSaved ? "Buang daripada koleksi" : "Simpan foto"}" title="${isSaved ? "Disimpan" : "Simpan"}">${isSaved ? "♥" : "＋"}</button>
-    </div>
-    <div class="photo-meta"><p class="photo-title" title="${escapeHtml(photo.title)}">${escapeHtml(photo.title)}</p><a class="photo-source" href="${photo.source}" target="_blank" rel="noopener noreferrer">Sumber asal ↗</a></div>
-  </article>`;
-}
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function filtered() {
-  const term = query.toLocaleLowerCase("ms");
-  return photos.filter(p => (!savedOnly || saved.has(p.id)) && (!term || p.title.toLocaleLowerCase("ms").includes(term)));
-}
-function render() {
-  const visible = filtered();
-  $("#photoGrid").innerHTML = visible.map(card).join("");
-  $("#resultCount").textContent = String(visible.length).padStart(2, "0");
-  $("#emptyState").hidden = visible.length > 0;
-  $("#savedGrid").innerHTML = photos.filter(p => saved.has(p.id)).map(card).join("");
-  $("#savedEmpty").hidden = saved.size > 0;
-  $("#savedBadge").textContent = saved.size;
-  $("#savedFilterCount").textContent = saved.size;
-  $("#allFilter").classList.toggle("active", !savedOnly);
-  $("#savedFilter").classList.toggle("active", savedOnly);
-  $("#loadMore").hidden = savedOnly || !hasMore || loading || Boolean(query);
-}
-function status(message, error = false, busy = false) {
-  $("#apiStatus").innerHTML = `${busy ? '<span class="spinner"></span>' : error ? '<span class="status-error">!</span>' : '<span class="live-dot"></span>'}<span>${escapeHtml(message)}</span>`;
-  $("#apiStatus").style.color = error ? "var(--pink)" : "";
-}
-async function loadPage(reset = false) {
-  if (loading || (!hasMore && !reset)) return;
-  if (reset) { page = 1; hasMore = true; photos = []; }
-  loading = true;
-  $("#loadMore").hidden = true;
-  status("Mengambil data foto daripada Kpoprs / DBKPOP…", false, true);
-  try {
-    const response = await fetch(`/api/media?page=${page}&per_page=${PAGE_SIZE}`, { cache: "no-store", headers: { Accept: "application/json" } });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const detail = [payload.error, payload.detail].filter(Boolean).join(" — ");
-      throw new Error(detail || `Permintaan gagal (HTTP ${response.status})`);
-    }
-    if (!Array.isArray(payload.items)) throw new Error("Format respons API tidak sah.");
-    const incoming = payload.items.map(normalize).filter(Boolean);
-    const seen = new Set(photos.map(p => p.id));
-    const unique = incoming.filter(p => !seen.has(p.id));
-    photos = photos.concat(unique);
-    hasMore = incoming.length >= PAGE_SIZE && unique.length > 0;
-    page += 1;
-    status(photos.length ? `${photos.length} foto tersedia · Sumber data: DBKPOP melalui Kpoprs` : "API dapat dihubungi, tetapi tiada foto dengan URL imej yang sah.", !photos.length);
-  } catch (error) {
-    console.error("STARPOP API:", error);
-    status(`Gagal memuatkan data: ${error.message}`, true);
-  } finally {
-    loading = false;
-    render();
-  }
-}
-function bind() {
-  $("#searchInput").addEventListener("input", e => { query = e.target.value.trim(); render(); });
-  $("#allFilter").addEventListener("click", () => { savedOnly = false; render(); });
-  $("#savedFilter").addEventListener("click", () => { savedOnly = true; render(); });
-  $("#loadMore").addEventListener("click", () => loadPage());
-  document.addEventListener("click", e => {
-    const button = e.target.closest("[data-save]");
-    if (!button) return;
-    const id = decodeURIComponent(button.dataset.save);
-    if (saved.has(id)) saved.delete(id); else saved.add(id);
-    persistSaved();
-    render();
-  });
-  $("#clearSaved").addEventListener("click", () => {
-    if (!saved.size || !confirm("Kosongkan semua foto yang disimpan?")) return;
-    saved.clear(); persistSaved(); render();
-  });
-  $("#themeToggle").addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme !== "light";
-    document.documentElement.dataset.theme = dark ? "light" : "dark";
-    localStorage.setItem("starpop-theme-v3", dark ? "light" : "dark");
-    $("#themeToggle").textContent = dark ? "☀" : "☾";
-  });
-  if (localStorage.getItem("starpop-theme-v3") === "light") {
-    document.documentElement.dataset.theme = "light";
-    $("#themeToggle").textContent = "☀";
-  }
-}
-loadSaved();
-bind();
-updateSavedCount();
-loadPage(true);
+const $=s=>document.querySelector(s);
+const POOL_KEY="starpop-gacha-pool-v1", COLLECTION_KEY="starpop-gacha-collection-v1", HISTORY_KEY="starpop-gacha-history-v1";
+const PAGE_SIZE=50;
+let pool=[], collection=[], history=[], lastResults=[], loading=false, newestFirst=true;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function clean(v){return String(v??"").replace(/<[^>]*>/g,"").replace(/&#038;/g,"&").trim();}
+function safeImage(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:"";}catch{return"";}}
+function normalize(x){const sizes=x?.media_details?.sizes||{};const emb=x?._embedded?.["wp:featuredmedia"]?.[0]||{};const image=[x?.image,x?.source_url,...Object.values(sizes).map(s=>s?.source_url),emb?.source_url,emb?.media_details?.sizes?.large?.source_url,x?.jetpack_featured_media_url,x?.guid?.rendered].map(safeImage).find(Boolean);if(!image)return null;return{id:String(x?.id??image),image,title:clean(x?.title?.rendered||x?.title||x?.name||x?.alt_text)||"K-pop Photocard",source:safeImage(x?.link)||"https://dbkpop.com/",alt:clean(x?.alt_text)||"K-pop photocard"};}
+function read(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||"null");return Array.isArray(x)?x:fallback;}catch{return fallback;}}
+function save(){localStorage.setItem(POOL_KEY,JSON.stringify(pool.slice(0,500)));localStorage.setItem(COLLECTION_KEY,JSON.stringify(collection));localStorage.setItem(HISTORY_KEY,JSON.stringify(history.slice(0,60)));}
+function status(msg,error=false,busy=false){$("#status").innerHTML=(busy?'<span class="spinner"></span>':error?'<b class="error-dot">!</b>':'<b class="ok-dot">✦</b>')+'<span>'+esc(msg)+'</span>';$("#status").classList.toggle("error",error);}
+async function loadPool(){loading=true;status("Memuatkan pool photocard daripada Kpoprs / DBKPOP…",false,true);try{const res=await fetch("/api/media?page=1&per_page="+PAGE_SIZE,{headers:{Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(22000)});const data=await res.json().catch(()=>({}));if(!res.ok)throw Error((data.error||"Kpoprs error")+" "+(data.detail||"HTTP "+res.status));const rows=Array.isArray(data.items)?data.items:Array.isArray(data)?data:[];const next=rows.map(normalize).filter(Boolean);if(next.length){const map=new Map(pool.map(c=>[c.id,c]));next.forEach(c=>map.set(c.id,c));pool=[...map.values()].slice(0,500);save();status("Pool sedia: "+pool.length+" kad dengan imej sumber sebenar.");}else if(pool.length){status("Sumber DBKPOP belum memulangkan kad baharu. Menggunakan pool tersimpan ("+pool.length+" kad).",true);}else{status("Tiada kad tersedia daripada sumber buat masa ini.",true);}}catch(e){console.error(e);if(pool.length)status("DBKPOP tidak dapat dicapai ("+e.message+"). Pool tersimpan masih boleh digunakan: "+pool.length+" kad.",true);else status("Gagal memuatkan pool: "+e.message+". Cuba lagi apabila Kpoprs pulih.",true);}finally{loading=false;$("#poolCount").textContent=pool.length;setButtons();}}
+function setButtons(){const disabled=loading||pool.length===0;$("#pullOne").disabled=disabled;$("#pullTen").disabled=disabled;}
+function rarity(){const n=Math.random()*100;return n<2?"SSR":n<10?"SR":n<30?"R":"N";}
+function chooseCard(){const base=pool[Math.floor(Math.random()*pool.length)];return {...base,rarity:rarity(),uid:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()};}
+function pull(amount){if(loading||!pool.length)return;const results=Array.from({length:amount},chooseCard);lastResults=results;results.forEach(card=>{let owned=collection.find(c=>c.id===card.id);if(owned){owned.count=(owned.count||1)+1;owned.rarity=card.rarity;owned.lastPulled=Date.now();}else collection.push({...card,count:1,lastPulled:Date.now()});});history.unshift({time:Date.now(),amount,results:results.map(({id,title,image,rarity})=>({id,title,image,rarity}))});history=history.slice(0,60);save();render();showResults(results);$("#results").hidden=false;$("#results").scrollIntoView({behavior:"smooth",block:"start"});}
+function cardMarkup(c,compact=false){return '<article class="pcard rarity-'+c.rarity.toLowerCase()+'" data-card="'+esc(c.id)+'"><div class="pcard-image"><img src="'+esc(c.image)+'" alt="'+esc(c.alt||c.title)+'" loading="lazy"><span class="rarity-label">'+esc(c.rarity)+'</span></div><div class="pcard-info"><b>'+esc(c.title)+'</b>'+(compact?'<small>Owned ×'+(c.count||1)+'</small>':'<small>STARPOP PHOTOCARD</small>')+'</div></article>';}
+function showResults(results){$("#resultGrid").innerHTML=results.map(c=>cardMarkup(c)).join("");const best=results.reduce((a,b)=>({N:0,R:1,SR:2,SSR:3}[a.rarity]>({N:0,R:1,SR:2,SSR:3}[b.rarity])?a:b));$("#resultNote").textContent=results.length+" kad diperoleh · Rarity tertinggi: "+best.rarity+". Semua pull percuma.";}
+function render(){const count=collection.reduce((n,c)=>n+(c.count||1),0);$("#collectionCount").textContent=count;$("#uniqueCount").textContent=collection.length;const term=$("#collectionSearch").value.toLowerCase();const list=collection.filter(c=>c.title.toLowerCase().includes(term)).sort((a,b)=>newestFirst?(b.lastPulled||0)-(a.lastPulled||0):(a.title.localeCompare(b.title)));$("#collectionGrid").innerHTML=list.map(c=>cardMarkup(c,true)).join("");$("#collectionEmpty").hidden=collection.length>0;$("#historyList").innerHTML=history.map(h=>'<div class="history-row"><div><b>'+h.amount+' PULL'+(h.amount===1?'':'S')+'</b><small>'+new Date(h.time).toLocaleString()+'</small></div><div class="history-thumbs">'+h.results.slice(0,5).map(c=>'<img src="'+esc(c.image)+'" alt="" title="'+esc(c.title)+'">').join("")+(h.results.length>5?'<i>+'+(h.results.length-5)+'</i>':'')+'</div><strong>'+h.results.filter(c=>c.rarity==="SSR"||c.rarity==="SR").length+' SR+</strong></div>').join("");$("#historyEmpty").hidden=history.length>0;}
+function openCard(c){$("#modalImage").src=c.image;$("#modalImage").alt=c.title;$("#modalRarity").textContent=c.rarity;$("#modalTitle").textContent=c.title;$("#modalMeta").textContent="Owned ×"+(c.count||1);$("#cardModal").hidden=false;}
+function bind(){ $("#pullOne").addEventListener("click",()=>pull(1));$("#pullTen").addEventListener("click",()=>pull(10));$("#closeResults").addEventListener("click",()=>$("#results").hidden=true);$("#collectionSearch").addEventListener("input",render);$("#sortCollection").addEventListener("click",()=>{newestFirst=!newestFirst;$("#sortCollection").textContent=newestFirst?"RECENT ↓":"NAME A–Z";render();});$("#clearHistory").addEventListener("click",()=>{history=[];save();render();});$("#modalClose").addEventListener("click",()=>$("#cardModal").hidden=true);$("#modalBackdrop").addEventListener("click",()=>$("#cardModal").hidden=true);document.addEventListener("click",e=>{const el=e.target.closest(".pcard");if(!el)return;const c=collection.find(x=>x.id===el.dataset.card)||lastResults.find(x=>x.id===el.dataset.card);if(c)openCard(c);});}
+pool=read(POOL_KEY,[]);collection=read(COLLECTION_KEY,[]);history=read(HISTORY_KEY,[]);bind();render();$("#poolCount").textContent=pool.length;setButtons();loadPool();
