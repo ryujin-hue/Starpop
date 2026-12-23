@@ -1,0 +1,46 @@
+name: Remove accidental STARPOP Pages project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/remove-starpop-dwi-3j9.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  remove-accidental-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find and remove only the exact accidental project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing CLOUDFLARE_API_TOKEN secret}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing CLOUDFLARE_ACCOUNT_ID secret}"
+
+          projects="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects?per_page=100")"
+
+          echo "${projects}" | jq -e '.success == true' >/dev/null
+          exact_name="$(echo "${projects}" | jq -r '.result[]? | select(.name == "starpop-dwi-3j9") | .name' | head -n 1)"
+
+          if [ -z "${exact_name}" ]; then
+            echo "No Pages project named exactly starpop-dwi-3j9 was found. No project was deleted."
+            exit 0
+          fi
+
+          echo "Found the exact accidental project. Removing starpop-dwi-3j9 only."
+          deleted="$(curl --fail --silent --show-error -X DELETE \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/starpop-dwi-3j9")"
+
+          echo "${deleted}" | jq -e '.success == true' >/dev/null
+          echo "Successfully deleted Pages project starpop-dwi-3j9."
+          echo "The production project starpop-dwi was not touched."
